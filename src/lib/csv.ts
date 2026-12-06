@@ -5,7 +5,7 @@ export function parseCsv(text: string): string[][] {
   let field = ''
   let inQuotes = false
   let i = 0
-  const normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+  const normalized = text.replace(/^﻿/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 
   function pushField() {
     row.push(field)

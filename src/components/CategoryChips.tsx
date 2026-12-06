@@ -6,12 +6,22 @@ interface CategoryChipsProps {
   selected: string[]
   mode: 'single' | 'multi'
   onChange: (next: string[]) => void
-  onAdd: (name: string) => void
-  onRemove: (name: string) => void
+  onAdd?: (name: string) => void
+  onRemove?: (name: string) => void
+  allowManage?: boolean
 }
 
 // 菜品分类、食材分类都用这个组件：可选择 + 可在界面里自由增删分类，不写死在代码里
-export function CategoryChips({ categories, selected, mode, onChange, onAdd, onRemove }: CategoryChipsProps) {
+// allowManage=false 时只做筛选用（比如排餐选菜弹窗里），不显示"管理分类"的增删入口
+export function CategoryChips({
+  categories,
+  selected,
+  mode,
+  onChange,
+  onAdd,
+  onRemove,
+  allowManage = true,
+}: CategoryChipsProps) {
   const [managing, setManaging] = useState(false)
   const [newName, setNewName] = useState('')
 
@@ -26,7 +36,7 @@ export function CategoryChips({ categories, selected, mode, onChange, onAdd, onR
   function submitAdd() {
     const trimmed = newName.trim()
     if (trimmed) {
-      onAdd(trimmed)
+      onAdd?.(trimmed)
       setNewName('')
     }
   }
@@ -46,23 +56,25 @@ export function CategoryChips({ categories, selected, mode, onChange, onAdd, onR
             {c}
           </button>
         ))}
-        <button
-          type="button"
-          onClick={() => setManaging((m) => !m)}
-          className="rounded-full border border-dashed border-line px-3 py-1 text-sm text-ink-muted"
-        >
-          管理分类
-        </button>
+        {allowManage && (
+          <button
+            type="button"
+            onClick={() => setManaging((m) => !m)}
+            className="rounded-full border border-dashed border-line px-3 py-1 text-sm text-ink-muted"
+          >
+            管理分类
+          </button>
+        )}
       </div>
 
-      {managing && (
+      {allowManage && managing && (
         <div className="space-y-2 rounded-xl border border-line bg-surface p-3">
           {categories.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {categories.map((c) => (
                 <span key={c} className="flex items-center gap-1 rounded-full bg-canvas px-2 py-1 text-sm">
                   {c}
-                  <button type="button" onClick={() => onRemove(c)} className="text-ink-muted">
+                  <button type="button" onClick={() => onRemove?.(c)} className="text-ink-muted">
                     <X size={14} />
                   </button>
                 </span>

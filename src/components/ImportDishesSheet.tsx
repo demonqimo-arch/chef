@@ -43,7 +43,8 @@ export function ImportDishesSheet({ open, onClose }: Props) {
   }
 
   function downloadTemplate() {
-    const blob = new Blob([TEMPLATE], { type: 'text/csv;charset=utf-8' })
+    // 加 UTF-8 BOM，不然国内中文版Excel会按GBK猜编码，中文全部乱码
+    const blob = new Blob(['﻿' + TEMPLATE], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
