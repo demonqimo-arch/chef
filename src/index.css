@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #e87a3e;
+  --color-accent-soft: #fdeadd;
+  --color-surface: #ffffff;
+  --color-canvas: #f6f4f1;
+  --color-ink: #2b2420;
+  --color-ink-muted: #928576;
+  --color-line: #ece6de;
+
+  --color-warn: #d97706;
+  --color-warn-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #16a34a;
+  --color-ok-soft: #dcfce7;
+
+  --shadow-card: 0 1px 2px rgba(43, 36, 32, 0.04), 0 6px 20px -10px rgba(43, 36, 32, 0.16);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
