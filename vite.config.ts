@@ -16,8 +16,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: '家厨',
-        short_name: '家厨',
+        name: '年度最佳厨师',
+        short_name: '年度最佳厨师',
         description: '家庭排餐计划 + 食材保质期管理',
         theme_color: '#e87a3e',
         background_color: '#ffffff',

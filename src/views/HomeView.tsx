@@ -20,7 +20,7 @@ export function HomeView() {
 
   return (
     <div className="space-y-5 px-4 py-4">
-      <PageHeader title="家厨" />
+      <PageHeader title="年度最佳厨师" />
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-ink-muted">近期排餐计划</h2>
