@@ -1,7 +1,8 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, Upload } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { CategoryChips } from '../components/CategoryChips'
 import { DishFormSheet } from '../components/DishFormSheet'
+import { ImportDishesSheet } from '../components/ImportDishesSheet'
 import { PageHeader } from '../components/PageHeader'
 import { addDishCategory, deleteDish, removeDishCategory } from '../lib/dataOps'
 import { useDataStore } from '../store/DataStore'
@@ -12,6 +13,7 @@ export function DishesView() {
   const [filter, setFilter] = useState<string[]>([])
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editingDish, setEditingDish] = useState<Dish | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const filteredDishes = useMemo(() => {
     if (!data) return []
@@ -26,16 +28,25 @@ export function DishesView() {
       <PageHeader
         title="菜谱目录"
         action={
-          <button
-            type="button"
-            onClick={() => {
-              setEditingDish(null)
-              setSheetOpen(true)
-            }}
-            className="flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-medium text-white"
-          >
-            <Plus size={14} /> 新增
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-muted"
+            >
+              <Upload size={14} /> 导入
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingDish(null)
+                setSheetOpen(true)
+              }}
+              className="flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-medium text-white"
+            >
+              <Plus size={14} /> 新增
+            </button>
+          </div>
         }
       />
 
@@ -90,6 +101,7 @@ export function DishesView() {
           setEditingDish(null)
         }}
       />
+      <ImportDishesSheet open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   )
 }

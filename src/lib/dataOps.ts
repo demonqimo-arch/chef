@@ -25,6 +25,25 @@ export function deleteDish(data: AppData, id: string): AppData {
   }
 }
 
+export interface ImportDishRow {
+  name: string
+  categories: string[]
+  note?: string
+}
+
+// 批量导入菜品：新出现的分类自动加进 dishCategories，不需要提前在界面里建好
+export function importDishes(data: AppData, rows: ImportDishRow[]): AppData {
+  let next = data
+  for (const row of rows) {
+    if (!row.name.trim()) continue
+    for (const c of row.categories) {
+      next = addDishCategory(next, c)
+    }
+    next = addDish(next, { name: row.name.trim(), categories: row.categories, note: row.note })
+  }
+  return next
+}
+
 export function addDishCategory(data: AppData, name: string): AppData {
   if (!name.trim() || data.dishCategories.includes(name)) return data
   return { ...data, dishCategories: [...data.dishCategories, name] }
