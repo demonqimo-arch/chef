@@ -9,9 +9,13 @@ export interface Dish {
 }
 
 // 排餐计划 + 历史记录是同一份数据：日期在今天及以后算"计划"，之前算"历史记录"
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner'
+export const MEAL_SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner']
+export const MEAL_SLOT_LABELS: Record<MealSlot, string> = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐' }
+
 export interface MealPlanEntry {
   date: string // YYYY-MM-DD
-  dishIds: string[]
+  meals: Partial<Record<MealSlot, string[]>>
 }
 
 // 三选二互算用的通用日期三元组：生产/开始日期、天数、到期日，知道其中两个能推出第三个

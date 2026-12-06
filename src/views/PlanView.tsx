@@ -6,11 +6,12 @@ import { DishPickerSheet } from '../components/DishPickerSheet'
 import { PageHeader } from '../components/PageHeader'
 import { todayStr } from '../lib/dateMath'
 import { useDataStore } from '../store/DataStore'
+import { MEAL_SLOTS, MEAL_SLOT_LABELS, type MealSlot } from '../types/appData'
 
 export function PlanView() {
   const { data } = useDataStore()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerSlot, setPickerSlot] = useState<MealSlot | null>(null)
   const date = searchParams.get('date') ?? todayStr()
 
   if (!data) return null
@@ -53,34 +54,47 @@ export function PlanView() {
         </button>
       </div>
 
-      <div className="space-y-2">
-        {entry && entry.dishIds.length > 0 ? (
-          entry.dishIds.map((id) => {
-            const dish = dishById.get(id)
-            if (!dish) return null
-            return (
-              <div key={id} className="rounded-xl border border-line bg-surface p-3">
-                <div className="font-medium">{dish.name}</div>
-                {dish.categories.length > 0 && (
-                  <div className="mt-1 text-xs text-ink-muted">{dish.categories.join(' · ')}</div>
-                )}
+      <div className="space-y-3">
+        {MEAL_SLOTS.map((slot) => {
+          const dishIds = entry?.meals[slot] ?? []
+          return (
+            <div key={slot} className="rounded-xl border border-line bg-surface p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold">{MEAL_SLOT_LABELS[slot]}</span>
+                <button
+                  type="button"
+                  onClick={() => setPickerSlot(slot)}
+                  className="flex items-center gap-1 text-xs text-accent"
+                >
+                  <Pencil size={12} /> 安排
+                </button>
               </div>
-            )
-          })
-        ) : (
-          <p className="text-sm text-ink-muted">这天还没安排菜</p>
-        )}
+              {dishIds.length > 0 ? (
+                <div className="mt-2 space-y-1">
+                  {dishIds.map((id) => {
+                    const dish = dishById.get(id)
+                    if (!dish) return null
+                    return (
+                      <div key={id} className="text-sm">
+                        {dish.name}
+                        {dish.categories.length > 0 && (
+                          <span className="ml-2 text-xs text-ink-muted">{dish.categories.join(' · ')}</span>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-ink-muted">还没安排</p>
+              )}
+            </div>
+          )
+        })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setPickerOpen(true)}
-        className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-line py-2 text-sm text-ink-muted"
-      >
-        <Pencil size={14} /> 安排这天要做的菜
-      </button>
-
-      <DishPickerSheet open={pickerOpen} date={date} onClose={() => setPickerOpen(false)} />
+      {pickerSlot && (
+        <DishPickerSheet open date={date} slot={pickerSlot} onClose={() => setPickerSlot(null)} />
+      )}
     </div>
   )
 }

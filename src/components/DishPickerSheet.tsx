@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
 import { setMealPlanDishes } from '../lib/dataOps'
 import { useDataStore } from '../store/DataStore'
+import { MEAL_SLOT_LABELS, type MealSlot } from '../types/appData'
 import { Sheet } from './Sheet'
 
 interface Props {
   open: boolean
   date: string
+  slot: MealSlot
   onClose: () => void
 }
 
-export function DishPickerSheet({ open, date, onClose }: Props) {
+export function DishPickerSheet({ open, date, slot, onClose }: Props) {
   const { data, mutate } = useDataStore()
   const [selected, setSelected] = useState<string[]>([])
 
   useEffect(() => {
     if (open && data) {
       const entry = data.mealPlan.find((e) => e.date === date)
-      setSelected(entry?.dishIds ?? [])
+      setSelected(entry?.meals[slot] ?? [])
     }
-  }, [open, date, data])
+  }, [open, date, slot, data])
 
   if (!data) return null
 
@@ -27,12 +29,12 @@ export function DishPickerSheet({ open, date, onClose }: Props) {
   }
 
   function handleSave() {
-    void mutate((d) => setMealPlanDishes(d, date, selected))
+    void mutate((d) => setMealPlanDishes(d, date, slot, selected))
     onClose()
   }
 
   return (
-    <Sheet open={open} title="选择当天要做的菜" onClose={onClose}>
+    <Sheet open={open} title={`选择${MEAL_SLOT_LABELS[slot]}要做的菜`} onClose={onClose}>
       <div className="max-h-[50vh] space-y-2 overflow-y-auto">
         {data.dishes.length === 0 && <p className="text-sm text-ink-muted">还没有菜品，先去"菜谱"里添加几个</p>}
         {data.dishes.map((dish) => (

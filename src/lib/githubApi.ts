@@ -1,4 +1,4 @@
-import type { AppData } from '../types/appData'
+import type { AppData, MealPlanEntry } from '../types/appData'
 import { emptyAppData } from '../types/appData'
 import { withTimeout } from './withTimeout'
 
@@ -45,6 +45,17 @@ export interface AppDataPayload {
   sha: string | null
 }
 
+// 排餐计划以前是"一天一份菜单"（dishIds），现在改成按早/中/晚分开（meals）。
+// 旧数据没有 meals 字段，统一归到"午餐"里，不丢数据
+function migrateMealPlan(raw: unknown): MealPlanEntry[] {
+  if (!Array.isArray(raw)) return []
+  return raw.map((entry: { date: string; meals?: MealPlanEntry['meals']; dishIds?: string[] }) => {
+    if (entry.meals) return { date: entry.date, meals: entry.meals }
+    if (entry.dishIds) return { date: entry.date, meals: { lunch: entry.dishIds } }
+    return { date: entry.date, meals: {} }
+  })
+}
+
 export async function fetchAppData(): Promise<AppDataPayload> {
   const res = await githubFetch(`/repos/${GITHUB_REPO}/contents/${DATA_FILE_PATH}`)
   if (res.status === 404) {
@@ -52,7 +63,8 @@ export async function fetchAppData(): Promise<AppDataPayload> {
   }
   if (!res.ok) throw new GithubApiError(res.status, await res.text())
   const payload = (await res.json()) as { content: string; sha: string }
-  const data = JSON.parse(decodeBase64Utf8(payload.content)) as AppData
+  const raw = JSON.parse(decodeBase64Utf8(payload.content)) as AppData
+  const data: AppData = { ...raw, mealPlan: migrateMealPlan(raw.mealPlan) }
   return { data, sha: payload.sha }
 }
 

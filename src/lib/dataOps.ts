@@ -1,4 +1,4 @@
-import type { AppData, Dish, ExtraDateInfo, Ingredient, MealPlanEntry } from '../types/appData'
+import type { AppData, Dish, ExtraDateInfo, Ingredient, MealPlanEntry, MealSlot } from '../types/appData'
 
 function newId(): string {
   return crypto.randomUUID()
@@ -20,8 +20,13 @@ export function deleteDish(data: AppData, id: string): AppData {
     ...data,
     dishes: data.dishes.filter((d) => d.id !== id),
     mealPlan: data.mealPlan
-      .map((e) => ({ ...e, dishIds: e.dishIds.filter((dishId) => dishId !== id) }))
-      .filter((e) => e.dishIds.length > 0),
+      .map((e) => ({
+        ...e,
+        meals: Object.fromEntries(
+          Object.entries(e.meals).map(([slot, ids]) => [slot, (ids ?? []).filter((dishId) => dishId !== id)]),
+        ) as MealPlanEntry['meals'],
+      }))
+      .filter((e) => Object.values(e.meals).some((ids) => ids && ids.length > 0)),
   }
 }
 
@@ -59,10 +64,17 @@ export function removeDishCategory(data: AppData, name: string): AppData {
 
 // ---------- 排餐计划 / 历史记录 ----------
 
-export function setMealPlanDishes(data: AppData, date: string, dishIds: string[]): AppData {
+export function setMealPlanDishes(data: AppData, date: string, slot: MealSlot, dishIds: string[]): AppData {
+  const existing = data.mealPlan.find((e) => e.date === date)
+  const meals = { ...existing?.meals }
+  if (dishIds.length === 0) delete meals[slot]
+  else meals[slot] = dishIds
+
   const rest = data.mealPlan.filter((e) => e.date !== date)
-  if (dishIds.length === 0) return { ...data, mealPlan: rest }
-  const entry: MealPlanEntry = { date, dishIds }
+  const hasAnyDish = Object.values(meals).some((ids) => ids && ids.length > 0)
+  if (!hasAnyDish) return { ...data, mealPlan: rest }
+
+  const entry: MealPlanEntry = { date, meals }
   return { ...data, mealPlan: [...rest, entry] }
 }
 

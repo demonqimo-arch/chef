@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../components/PageHeader'
 import { daysUntil, expiryUrgency, todayStr } from '../lib/dateMath'
 import { useDataStore } from '../store/DataStore'
+import { MEAL_SLOTS, MEAL_SLOT_LABELS } from '../types/appData'
 
 export function HomeView() {
   const { data } = useDataStore()
@@ -35,12 +36,17 @@ export function HomeView() {
                 className="block rounded-xl border border-line bg-surface p-3"
               >
                 <div className="text-xs text-ink-muted">{label}</div>
-                <div className="mt-1 text-sm">
-                  {entry && entry.dishIds.length > 0 ? (
-                    entry.dishIds.map((id) => dishById.get(id)?.name ?? '未知菜品').join('、')
-                  ) : (
-                    <span className="text-ink-muted">还没安排</span>
-                  )}
+                <div className="mt-1 space-y-0.5 text-sm">
+                  {(() => {
+                    const slots = MEAL_SLOTS.filter((slot) => (entry?.meals[slot]?.length ?? 0) > 0)
+                    if (slots.length === 0) return <span className="text-ink-muted">还没安排</span>
+                    return slots.map((slot) => (
+                      <div key={slot}>
+                        <span className="text-ink-muted">{MEAL_SLOT_LABELS[slot]}：</span>
+                        {entry!.meals[slot]!.map((id) => dishById.get(id)?.name ?? '未知菜品').join('、')}
+                      </div>
+                    ))
+                  })()}
                 </div>
               </Link>
             )
