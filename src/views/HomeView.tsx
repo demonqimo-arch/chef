@@ -1,5 +1,6 @@
 import { addDays, format } from 'date-fns'
 import { Link } from 'react-router-dom'
+import logoUrl from '../assets/logo.png'
 import { PageHeader } from '../components/PageHeader'
 import { daysUntil, expiryUrgency, todayStr } from '../lib/dateMath'
 import { useDataStore } from '../store/DataStore'
@@ -21,7 +22,7 @@ export function HomeView() {
 
   return (
     <div className="space-y-5 px-4 py-4">
-      <PageHeader title="年度最佳厨师" />
+      <PageHeader title="年度最佳厨师" logo={logoUrl} />
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-ink-muted">近期排餐计划</h2>
