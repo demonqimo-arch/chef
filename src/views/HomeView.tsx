@@ -76,6 +76,7 @@ export function HomeView() {
                   }`}
                 >
                   <span className="font-medium">{i.name}</span>
+                  {i.storage && <span className="ml-2 text-xs text-ink-muted">[{i.storage}]</span>}
                   <span className="ml-2 text-xs">
                     {d < 0 ? `已过期 ${Math.abs(d)} 天` : d === 0 ? '今天到期' : `还有 ${d} 天`}
                   </span>

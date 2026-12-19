@@ -12,7 +12,7 @@ import {
 } from '../lib/dataOps'
 import { daysUntil } from '../lib/dateMath'
 import { useDataStore } from '../store/DataStore'
-import type { Ingredient } from '../types/appData'
+import { STORAGE_LOCATIONS, type Ingredient } from '../types/appData'
 
 function sortKey(i: Ingredient): number {
   return i.main.endDate ? daysUntil(i.main.endDate) : Number.POSITIVE_INFINITY
@@ -21,14 +21,19 @@ function sortKey(i: Ingredient): number {
 export function IngredientsView() {
   const { data, mutate } = useDataStore()
   const [filter, setFilter] = useState<string[]>([])
+  const [storageFilter, setStorageFilter] = useState<string[]>([])
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null)
 
   const sorted = useMemo(() => {
     if (!data) return []
-    const list = filter.length === 0 ? data.ingredients : data.ingredients.filter((i) => filter.includes(i.category))
+    const list = data.ingredients.filter(
+      (i) =>
+        (filter.length === 0 || filter.includes(i.category)) &&
+        (storageFilter.length === 0 || (i.storage != null && storageFilter.includes(i.storage))),
+    )
     return [...list].sort((a, b) => sortKey(a) - sortKey(b))
-  }, [data, filter])
+  }, [data, filter, storageFilter])
 
   if (!data) return null
 
@@ -58,6 +63,17 @@ export function IngredientsView() {
         onAdd={(n) => void mutate((d) => addIngredientCategory(d, n))}
         onRemove={(n) => void mutate((d) => removeIngredientCategory(d, n))}
       />
+
+      <div className="flex items-center gap-2">
+        <span className="shrink-0 text-xs text-ink-muted">存放位置</span>
+        <CategoryChips
+          categories={[...STORAGE_LOCATIONS]}
+          selected={storageFilter}
+          mode="multi"
+          onChange={setStorageFilter}
+          allowManage={false}
+        />
+      </div>
 
       <div className="space-y-2">
         {sorted.length === 0 && <p className="text-sm text-ink-muted">还没有记录</p>}

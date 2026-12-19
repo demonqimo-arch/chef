@@ -2,7 +2,7 @@ import { Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { addIngredient, addIngredientCategory, removeIngredientCategory, updateIngredient } from '../lib/dataOps'
 import { useDataStore } from '../store/DataStore'
-import type { DateTriple, ExtraDateInfo, Ingredient } from '../types/appData'
+import { STORAGE_LOCATIONS, type DateTriple, type ExtraDateInfo, type Ingredient, type StorageLocation } from '../types/appData'
 import { CategoryChips } from './CategoryChips'
 import { DateTripleFields } from './DateTripleFields'
 import { Sheet } from './Sheet'
@@ -17,6 +17,7 @@ export function IngredientFormSheet({ open, onClose, editingIngredient }: Props)
   const { data, mutate } = useDataStore()
   const [name, setName] = useState('')
   const [category, setCategory] = useState<string[]>([])
+  const [storage, setStorage] = useState<string[]>([])
   const [quantity, setQuantity] = useState('1')
   const [unit, setUnit] = useState('')
   const [main, setMain] = useState<DateTriple>({})
@@ -26,6 +27,7 @@ export function IngredientFormSheet({ open, onClose, editingIngredient }: Props)
     if (open) {
       setName(editingIngredient?.name ?? '')
       setCategory(editingIngredient ? [editingIngredient.category] : [])
+      setStorage(editingIngredient?.storage ? [editingIngredient.storage] : [])
       setQuantity(editingIngredient ? String(editingIngredient.quantity) : '1')
       setUnit(editingIngredient?.unit ?? '')
       setMain(editingIngredient?.main ?? {})
@@ -52,6 +54,7 @@ export function IngredientFormSheet({ open, onClose, editingIngredient }: Props)
     const payload = {
       name: name.trim(),
       category: category[0],
+      storage: storage[0] as StorageLocation | undefined,
       quantity: Number(quantity) || 0,
       unit: unit.trim(),
       main,
@@ -83,6 +86,16 @@ export function IngredientFormSheet({ open, onClose, editingIngredient }: Props)
           onAdd={(n) => void mutate((d) => addIngredientCategory(d, n))}
           onRemove={(n) => void mutate((d) => removeIngredientCategory(d, n))}
         />
+        <div className="space-y-1">
+          <div className="text-xs text-ink-muted">存放位置</div>
+          <CategoryChips
+            categories={[...STORAGE_LOCATIONS]}
+            selected={storage}
+            mode="single"
+            onChange={setStorage}
+            allowManage={false}
+          />
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"

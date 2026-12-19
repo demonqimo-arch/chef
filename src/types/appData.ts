@@ -31,10 +31,14 @@ export interface ExtraDateInfo extends DateTriple {
   label: string
 }
 
+export const STORAGE_LOCATIONS = ['冷藏', '冷冻', '常温'] as const
+export type StorageLocation = (typeof STORAGE_LOCATIONS)[number]
+
 export interface Ingredient {
   id: string
   name: string
   category: string // 从 ingredientCategories 里选
+  storage?: StorageLocation
   quantity: number
   unit: string
   main: DateTriple // 基础的生产日期/保质期天数/到期日

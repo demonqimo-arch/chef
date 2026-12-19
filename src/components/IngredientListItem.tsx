@@ -34,6 +34,11 @@ export function IngredientListItem({ ingredient, onEdit, onDelete, onAdjustQuant
           <div className="flex items-center gap-2">
             <span className="font-medium">{ingredient.name}</span>
             <span className="rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-muted">{ingredient.category}</span>
+            {ingredient.storage && (
+              <span className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">
+                {ingredient.storage}
+              </span>
+            )}
           </div>
           <div className="mt-1 text-xs text-ink-muted">{expiryLabel(ingredient.main.endDate)}</div>
           {ingredient.extras.map(
